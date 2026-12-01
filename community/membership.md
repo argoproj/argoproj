@@ -1,12 +1,13 @@
 # Community Membership
 
 This document outlines the various responsibilities of contributor roles in
-Argoproj. The Argo project is currently subdivided into four main subprojects:
+Argoproj. The Argo project is currently subdivided into five main subprojects:
 
 - [Argo Workflows](https://github.com/argoproj/argo-workflows)
 - [Argo CD](https://github.com/argoproj/argo-cd)
 - [Argo Events](https://github.com/argoproj/argo-events)
 - [Argo Rollouts](https://github.com/argoproj/argo-rollouts)
+- [Argo Helm](https://github.com/argoproj/argo-helm)
 
 Responsibilities for roles are scoped to these subprojects.
 
@@ -53,7 +54,7 @@ Defined by: Member of the Argoproj GitHub organization
 - Sponsored by 2 approvers or leads. **Note the following requirements for sponsors**:
   - Sponsors must have close interactions with the prospective member - e.g. code/design/proposal review, coordinating
     on issues, etc.
-  - Sponsors must be approvers in at least 1 of the four main subprojects in the [Argoproj org] (i.e. listed in a `<sub>-approvers` group in [`maintainers.yaml`](https://github.com/argoproj/.project/blob/main/maintainers.yaml)).
+  - Sponsors must be approvers in at least 1 of the main subprojects in the [Argoproj org] (i.e. listed in a `<sub>-approvers` group in [`maintainers.yaml`](https://github.com/argoproj/.project/blob/main/maintainers.yaml)).
     - An approver in the [Argoproj org] may sponsor someone for the [Argoproj org]
       or any of the related [Argoproj GitHub organizations]; as long as it's a project they're involved with.
     - A sponsor who is an approver in any of the related [Argoproj GitHub organizations]

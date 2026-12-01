@@ -1,5 +1,5 @@
 # Argo Governance
-This document outlines the governance for the overall Argo Project and the four sub-projects contained within.  
+This document outlines the governance for the overall Argo Project and the five sub-projects contained within: Argo CD, Argo Workflows, Argo Rollouts, Argo Events, and Argo Helm.
 
 ## Roles and Membership
 Roles are described in the [Community Membership](https://github.com/argoproj/argoproj/blob/main/community/membership.md) document.
