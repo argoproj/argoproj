@@ -1,11 +1,11 @@
 # argo-contrib-insights
 
-Generates the stats section for the weekly Argo contrib-experience meeting (every Thursday), covering argo-cd and argo-rollouts:
+Generates the stats section for the weekly Argo CD/Rollouts Contributors Meeting (Thursdays at 8:15 AM Pacific, 16:15 UTC in winter), covering argo-cd and argo-rollouts:
 
 - **Weekly GitHub Stats**: issues and PRs created during the week (split into open and closed) and the number of stale issues. Each count links to the matching GitHub search.
 - **Weekly LFX Insights Stats**: top reviewers and top mergers, using the same numbers as the [LFX Insights](https://insights.linuxfoundation.org/project/argo/contributors) dashboard.
 
-By default the report covers the previous Thursday 00:00 UTC to the meeting Thursday 23:59 UTC. Consecutive reports overlap by one day, so nothing that lands right before or after a meeting is missed. Pass `--start-date` and `--end-date` for any other range, for example two weeks after a skipped meeting.
+By default the report covers the previous Thursday 00:00 UTC to the meeting Thursday 23:59 UTC. Run it right before the meeting starts. Each report then overlaps the previous one by part of a day (from 00:00 UTC until the previous meeting started), so nothing that lands around a meeting is missed. Pass `--start-date` and `--end-date` for any other range, for example two weeks after a skipped meeting.
 
 ## Requirements
 

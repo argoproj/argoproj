@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 0,
-      "prompt": "It's Thursday morning and I'm hosting the Argo contrib-experience sync in two hours. Pull the usual top reviewers and top mergers for both argo-cd and argo-rollouts so I can paste it into the agenda.",
+      "prompt": "It's Thursday and I'm hosting the Argo CD/Rollouts contributors meeting in an hour. Pull the usual top reviewers and top mergers for both argo-cd and argo-rollouts so I can paste it into the agenda.",
       "expected_output": "Two Markdown sections — one per repo — each with a Top Reviewers and a Top Mergers table over the past 7 days. Bots filtered. Agent surfaces the headline numbers in chat.",
       "files": [],
       "assertions": [

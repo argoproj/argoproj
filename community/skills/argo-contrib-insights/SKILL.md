@@ -30,7 +30,7 @@ This skill is **read-only**: four unauthenticated `GET`s per run (2 repos × {re
 
 ## When to use it
 
-The Argo contrib-experience meeting runs **every Thursday**. The intent is that the meeting host runs this on Thursday morning and pastes the output into the agenda. It's also fine to run it any other day — by default the window still ends on the next-or-current Thursday and starts the Thursday before it.
+The Argo CD/Rollouts Contributors Meeting runs **every Thursday at 8:15 AM Pacific** (16:15 UTC in winter, 15:15 UTC during US daylight saving time). The intent is that the meeting host runs this right before the meeting starts and pastes the output into the agenda. The window's end (Thu 23:59 UTC) is later than the meeting itself, so the report simply covers everything up to the moment it is run. It's also fine to run it any other day — by default the window still ends on the next-or-current Thursday and starts the Thursday before it.
 
 If a meeting was skipped, cover the whole gap in one report by passing `--start-date` (e.g. two Thursdays back) and, if needed, `--end-date`.
 

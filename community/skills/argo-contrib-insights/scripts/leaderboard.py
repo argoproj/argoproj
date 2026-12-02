@@ -8,7 +8,8 @@ contributors page), so the numbers in the meeting notes match the
 dashboard a maintainer can click through to.
 
 Window: previous Thursday 00:00 UTC → meeting Thursday 23:59 UTC (the Argo
-contrib-experience meeting runs every Thursday). The one-day overlap with
+contributors meeting runs every Thursday at 8:15 AM Pacific; run this right
+before it starts). The partial-day overlap with
 the previous report is intentional, so nothing that landed right before or
 after a meeting is missed. Default meeting Thursday: the next-or-current
 one. Use --start-date / --end-date for any other range (e.g. two weeks
