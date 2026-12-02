@@ -5,7 +5,7 @@ Generates the stats section for the weekly Argo contrib-experience meeting (ever
 - **Weekly GitHub Stats**: issues and PRs created during the week (split into open and closed) and the number of stale issues. Each count links to the matching GitHub search.
 - **Weekly LFX Insights Stats**: top reviewers and top mergers, using the same numbers as the [LFX Insights](https://insights.linuxfoundation.org/project/argo/contributors) dashboard.
 
-The week runs from Friday 00:00 UTC to Thursday 23:59 UTC.
+By default the report covers the previous Thursday 00:00 UTC to the meeting Thursday 23:59 UTC. Consecutive reports overlap by one day, so nothing that lands right before or after a meeting is missed. Pass `--start-date` and `--end-date` for any other range, for example two weeks after a skipped meeting.
 
 ## Requirements
 
@@ -20,6 +20,7 @@ After [installing the plugin](../README.md#installing), ask Claude for the numbe
 - "Give me the numbers for the contrib-experience meeting."
 - "Who were the top reviewers in argo-cd this week?"
 - "Pull last week's contrib stats, top 5 only."
+- "We skipped last week's meeting, give me the stats for the past two weeks."
 
 You can also run the skill directly:
 
@@ -33,11 +34,15 @@ Claude runs the script, shows you the Markdown, and copies a formatted version t
 
 ```bash
 python3 community/skills/argo-contrib-insights/scripts/leaderboard.py
+
+# Two weeks, e.g. after a skipped meeting
+python3 community/skills/argo-contrib-insights/scripts/leaderboard.py --start-date 2026-11-12 --end-date 2026-11-26
 ```
 
 | Option | Description |
 |---|---|
-| `--thursday YYYY-MM-DD` | The Thursday that ends the reporting week. Defaults to today if it is Thursday, otherwise the next Thursday. Use it to regenerate an earlier week. |
+| `--start-date YYYY-MM-DD` | First day of the report (inclusive, from 00:00 UTC). Defaults to 7 days before the end date, which is the previous Thursday. |
+| `--end-date YYYY-MM-DD` | Last day of the report (inclusive, until 23:59 UTC). Defaults to today if it is Thursday, otherwise the next Thursday. Use it to regenerate an earlier week. |
 | `--top N` | Number of people in each leaderboard (default `10`). |
 | `--repo URL` | Full GitHub URL of a repo to report on. Repeatable. Defaults to argo-cd and argo-rollouts. |
 | `--no-clip` | Don't copy the formatted version to the clipboard. |
@@ -70,7 +75,7 @@ The names and numbers below are made up.
 
 ## How the numbers are counted
 
-- **Created Issues / Created PRs**: items created during the week. The open/closed split uses each item's current state.
+- **Created Issues / Created PRs**: items created during the report window. The open/closed split uses each item's current state.
 - **Stale Issues**: open issues not updated in the past 365 days. This is a snapshot of the backlog today, not limited to the week.
 - **Top Reviewers / Top Mergers**: LFX Insights "Reviewed a pull request" and "Merged a pull request" activity counts, with LFX's own bot filtering and name matching. Each entry shows the person's name, their count and their share of the total.
 

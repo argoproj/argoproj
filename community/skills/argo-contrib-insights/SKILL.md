@@ -1,13 +1,13 @@
 ---
 name: argo-contrib-insights
-description: Produce a Top Reviewers + Top Mergers leaderboard for argoproj/argo-cd and argoproj/argo-rollouts over the past 7 days, formatted for the weekly Argo contrib-experience meeting (every Thursday). Use this skill whenever the user asks for contributor stats, review/merge leaderboards, "who reviewed/merged the most PRs", meeting prep for the contrib-experience sync, Thursday meeting numbers, maintainer activity report, or anything similar — even if the words "leaderboard" or "skill" aren't used. Trigger on prompts like "pull top reviewers for this week", "numbers for contrib meeting", "who's been active in argo-cd this week", "weekly review stats", or "give me the Thursday report".
+description: Produce a Top Reviewers + Top Mergers leaderboard for argoproj/argo-cd and argoproj/argo-rollouts over the meeting week (previous Thursday → this Thursday) or a custom date range, formatted for the weekly Argo contrib-experience meeting (every Thursday). Use this skill whenever the user asks for contributor stats, review/merge leaderboards, "who reviewed/merged the most PRs", meeting prep for the contrib-experience sync, Thursday meeting numbers, stats for the past two weeks after a skipped meeting, maintainer activity report, or anything similar — even if the words "leaderboard" or "skill" aren't used. Trigger on prompts like "pull top reviewers for this week", "numbers for contrib meeting", "who's been active in argo-cd this week", "weekly review stats", or "give me the Thursday report".
 ---
 
 # Argo Contrib Experience Leaderboard
 
 ## What this skill does
 
-Produces two meeting-agenda sections for **argoproj/argo-cd** and **argoproj/argo-rollouts** covering the **Friday → Thursday meeting week** (Fri 00:00 UTC → Thu 23:59 UTC). Output order matches the Argo contrib-experience doc template:
+Produces two meeting-agenda sections for **argoproj/argo-cd** and **argoproj/argo-rollouts** covering the **Thursday → Thursday meeting week** (previous Thu 00:00 UTC → meeting Thu 23:59 UTC). The one-day overlap with the previous report is intentional: the host runs this right before the meeting, so anything that landed on the previous meeting day after that report was pulled still gets counted. Any other range can be requested with `--start-date` / `--end-date`. Output order matches the Argo contrib-experience doc template:
 
 1. **Weekly GitHub Stats** (Extracted with insight-generator) — Created Issues, Created PRs (both as `N open / M closed`), and Stale Issues. Each line is a single hyperlink to the state-agnostic GitHub search page so a reader can click through and see the actual list. Open/closed split is based on each item's *current* state. Stale = open issues not updated in the past 365 days (snapshot, not window-scoped).
 2. **Weekly LFX Insights Stats** wrapper, with two sub-sections nested under it:
@@ -30,7 +30,9 @@ This skill is **read-only**: four unauthenticated `GET`s per run (2 repos × {re
 
 ## When to use it
 
-The Argo contrib-experience meeting runs **every Thursday**. The intent is that the meeting host runs this on Thursday morning and pastes the output into the agenda. It's also fine to run it any other day — the window is always "past 7 days from now", not pinned to a specific weekday.
+The Argo contrib-experience meeting runs **every Thursday**. The intent is that the meeting host runs this on Thursday morning and pastes the output into the agenda. It's also fine to run it any other day — by default the window still ends on the next-or-current Thursday and starts the Thursday before it.
+
+If a meeting was skipped, cover the whole gap in one report by passing `--start-date` (e.g. two Thursdays back) and, if needed, `--end-date`.
 
 Trigger on any of:
 - "pull top reviewers / top mergers"
@@ -61,7 +63,8 @@ python3 <skill-dir>/scripts/leaderboard.py
 
 **Options** (rarely needed):
 
-- `--thursday YYYY-MM-DD` — pin the end-of-week Thursday. Default: the next-or-current Thursday from today. Use this to regenerate last week's or an older week's leaderboard.
+- `--start-date YYYY-MM-DD` — first day of the window (inclusive, 00:00 UTC). Default: 7 days before the end date, i.e. the previous Thursday. Use this when a meeting was skipped and the report should cover two (or more) weeks.
+- `--end-date YYYY-MM-DD` — last day of the window (inclusive, 23:59 UTC). Default: the next-or-current Thursday from today. Use this to regenerate last week's or an older week's report.
 - `--top N` — leaderboard size (default: `10`).
 - `--repo https://github.com/<org>/<name>` — override the default repos. Repeatable. Full GitHub URLs (not `org/name`), because that's how LF Insights identifies them. Defaults to argo-cd + argo-rollouts.
 - `--no-clip` — skip the clipboard copy (default: copy). Useful when piping output somewhere and you don't want the HTML version taking over the clipboard.
@@ -112,7 +115,7 @@ https://insights.linuxfoundation.org/api/widget/contributors/contributor-leaderb
   &platform=github
   &activityType={pull_request-reviewed | pull_request-merged}
   &repos=https://github.com/argoproj/<repo>
-  &startDate={fri}&endDate={thu}
+  &startDate={start}&endDate={end}
   &offset=0&limit=20
   &includeCollaborations=false
 ```
@@ -122,11 +125,11 @@ The response's `data[]` is already ranked, bot-filtered, and name-resolved. We j
 **Weekly GitHub Stats (GitHub REST).** 5 anonymous GETs per repo against `https://api.github.com/search/issues`:
 
 ```
-is:issue created:{fri}..{thu} is:open                 → Created Issues (open)
-is:issue created:{fri}..{thu} is:closed               → Created Issues (closed)
-is:pr    created:{fri}..{thu} is:open                 → Created PRs (open)
-is:pr    created:{fri}..{thu} is:closed               → Created PRs (closed)
-is:issue is:open updated:<{thu - 365 days}            → Stale Issues (snapshot)
+is:issue created:{start}..{end} is:open               → Created Issues (open)
+is:issue created:{start}..{end} is:closed             → Created Issues (closed)
+is:pr    created:{start}..{end} is:open               → Created PRs (open)
+is:pr    created:{start}..{end} is:closed             → Created PRs (closed)
+is:issue is:open updated:<{end - 365 days}            → Stale Issues (snapshot)
 ```
 
 Each number also renders as a hyperlink to the equivalent `github.com/<repo>/issues?q=…` search page — same qualifiers, so clicking lands on the actual list. Anonymous rate limit is 10 req/min for search, and the script uses 10 total (2 repos × 5), so a run completes well inside the window. If a query fails for any reason the number renders as `0` and a line is written to stderr — the rest of the report still prints.

@@ -7,8 +7,12 @@ API (same backend that powers the public insights.linuxfoundation.org
 contributors page), so the numbers in the meeting notes match the
 dashboard a maintainer can click through to.
 
-Window: Friday 00:00 UTC → Thursday 23:59 UTC (the Argo contrib-experience
-meeting runs every Thursday). Default: the next-or-current Thursday.
+Window: previous Thursday 00:00 UTC → meeting Thursday 23:59 UTC (the Argo
+contrib-experience meeting runs every Thursday). The one-day overlap with
+the previous report is intentional, so nothing that landed right before or
+after a meeting is missed. Default meeting Thursday: the next-or-current
+one. Use --start-date / --end-date for any other range (e.g. two weeks
+after a skipped meeting).
 
 The endpoint is unauthenticated — no cookie, no bearer. The script
 makes 4 GETs total (2 repos × {reviewed, merged}) plus writes nothing
@@ -151,22 +155,48 @@ def fetch_leaderboard(repo_url: str, activity: str,
     return payload.get("data", [])
 
 
-def meeting_week(now_dt: datetime) -> tuple[datetime, datetime]:
-    """Return (friday, thursday) UTC for the current meeting week.
+def next_meeting_day(now_dt: datetime) -> datetime:
+    """Return the next-or-current Thursday at 23:59:59 UTC.
 
-    If today is Thursday, that's the end; otherwise Thursday is the next
-    one. This matches how LF Insights encodes the dashboard window.
+    If today is Thursday, that's the end; otherwise Thursday is the next one.
     """
     days_until_thu = (MEETING_WEEKDAY - now_dt.weekday()) % 7
-    thu = (now_dt + timedelta(days=days_until_thu)).replace(
+    return (now_dt + timedelta(days=days_until_thu)).replace(
         hour=23, minute=59, second=59, microsecond=0,
     )
-    fri = (thu - timedelta(days=6)).replace(hour=0, minute=0, second=0)
-    return fri, thu
+
+
+def resolve_window(start_date: str | None, end_date: str | None,
+                   now_dt: datetime) -> tuple[datetime, datetime]:
+    """Return (start, end) UTC for the reporting window.
+
+    - end: --end-date at 23:59:59, or the next-or-current Thursday.
+    - start: --start-date at 00:00:00, or 7 days before `end` (the previous
+      Thursday when `end` is a Thursday), so consecutive reports overlap by
+      a day instead of leaving a gap.
+    """
+    if end_date:
+        end = parse_date(end_date).replace(hour=23, minute=59, second=59)
+    else:
+        end = next_meeting_day(now_dt)
+    if start_date:
+        start = parse_date(start_date)
+    else:
+        start = (end - timedelta(days=7)).replace(hour=0, minute=0, second=0)
+    if start > end:
+        raise ValueError(
+            f"start date {start:%Y-%m-%d} is after end date {end:%Y-%m-%d}"
+        )
+    return start, end
 
 
 def parse_date(s: str) -> datetime:
-    return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"invalid date {s!r}, expected YYYY-MM-DD"
+        ) from None
 
 
 def format_pct(v: float) -> str:
@@ -342,11 +372,17 @@ def copy_html_to_clipboard(html: str) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Pull Top Reviewers + Top Mergers for the Argo project "
-                    "from LF Insights, scoped to the Fri→Thu meeting week.",
+                    "from LF Insights, scoped to the Thu→Thu meeting week "
+                    "(or any --start-date/--end-date range).",
     )
     parser.add_argument(
-        "--thursday", type=str, default=None,
-        help="Thursday that ends the reporting week (YYYY-MM-DD). "
+        "--start-date", type=str, default=None, metavar="YYYY-MM-DD",
+        help="First day of the reporting window (inclusive, 00:00 UTC). "
+             "Defaults to 7 days before the end date (the previous Thursday).",
+    )
+    parser.add_argument(
+        "--end-date", type=str, default=None, metavar="YYYY-MM-DD",
+        help="Last day of the reporting window (inclusive, 23:59 UTC). "
              "Defaults to the next-or-current Thursday from today.",
     )
     parser.add_argument(
@@ -366,25 +402,22 @@ def main() -> None:
     args = parser.parse_args()
 
     repos = args.repo or DEFAULT_REPOS
-    if args.thursday:
-        thu = parse_date(args.thursday).replace(hour=23, minute=59, second=59)
-        if thu.weekday() != MEETING_WEEKDAY:
-            print(f"warning: --thursday {args.thursday} is not a Thursday "
-                  f"({thu.strftime('%A')}); window is still 7 days ending "
-                  f"that date.", file=sys.stderr)
-        fri = (thu - timedelta(days=6)).replace(hour=0, minute=0, second=0)
-    else:
-        fri, thu = meeting_week(datetime.now(timezone.utc))
+    try:
+        start_dt, end_dt = resolve_window(
+            args.start_date, args.end_date, datetime.now(timezone.utc),
+        )
+    except (argparse.ArgumentTypeError, ValueError) as exc:
+        parser.error(str(exc))
 
     date_fmt = "%Y-%m-%d"
-    start = fri.strftime(date_fmt)
-    end = thu.strftime(date_fmt)
-    stale_before = (thu - timedelta(days=STALE_WINDOW_DAYS)).strftime(date_fmt)
+    start = start_dt.strftime(date_fmt)
+    end = end_dt.strftime(date_fmt)
+    stale_before = (end_dt - timedelta(days=STALE_WINDOW_DAYS)).strftime(date_fmt)
     link_url = INSIGHTS_PAGE.format(start=start, end=end)
 
     print(
         f"# Argo contrib leaderboard — "
-        f"{fri.strftime('%a %Y-%m-%d')} → {thu.strftime('%a %Y-%m-%d')}"
+        f"{start_dt.strftime('%a %Y-%m-%d')} → {end_dt.strftime('%a %Y-%m-%d')}"
     )
     print()
 
