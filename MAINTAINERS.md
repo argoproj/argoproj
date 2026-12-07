@@ -52,7 +52,7 @@
 | Mason Malone              | [MasonM](https://github.com/MasonM)                     | Approver - Workflows                                                         | [Adobe](https://www.adobe.com/)                      |
 | Alexy Mantha              | [alexymantha](https://github.com/alexymantha)           | Reviewer - CD                                                                | GoTo                                                 |
 | Justin Marquis            | [34fathombelow](https://github.com/34fathombelow)       | Approver(docs/ci) - CD                                                       | [Akuity](https://akuity.io/)                         |
-| Alexander Matyushentsev   | [alexmt](https://github.com/alexmt)                     | Lead - CD <br/>Approver - Workflows                                          | [Akuity](https://akuity.io/)                         |
+| Alexander Matyushentsev   | [alexmt](https://github.com/alexmt)                     | Lead - CD <br/>Approver - Workflows                                          | [Meta](https://meta.com/)                         |
 | Marco Maurer              | [mkilchhofer](https://github.com/mkilchhofer)           | Approver(helm-chart) - CD, Events, Rollouts, Workflows                       | [Swiss Post](https://post.ch/)                       |
 | Jason Meridth             | [jmeridth](https://github.com/jmeridth)                 | Approver(helm-chart) - CD, Events, Rollouts, Workflows                       | [Chainguard](https://chainguard.dev/)                |
 | Oliver Gondža             | [olivergondza](https://github.com/olivergondza)         | Reviewer - CD                                                                | [Red Hat](https://www.redhat.com/)                   |
@@ -93,7 +93,7 @@
 | Kareena Hirani          | [khhirani](https://github.com/khhirani)                 | Approver - Rollouts          | Independent                                     |
 | Hui Kang                | [huikang](https://github.com/huikang)                   | Approver - Rollouts          | [Salesforce](https://salesforce.com/)           |
 | Saumeya Katyal          | [saumeya](https://github.com/saumeya)                   | Reviewer - CD                | [Red Hat](https://www.redhat.com/)              |
-| Alexander Matyushentsev | [alexmt](https://github.com/alexmt)                     | Lead - Rollouts              | [Akuity](https://akuity.io/)                    |
+| Alexander Matyushentsev | [alexmt](https://github.com/alexmt)                     | Lead - Rollouts              | [Meta](https://meta.com/)                    |
 | Mikhail Mazurskiy       | [ash2k](https://github.com/ash2k)                       | Reviewer - CD                | [GitLab](https://www.github.com/gitlab/)        |
 | Nicholas Morey          | [morey-tech](https://github.com/morey-tech)             | Reviewer(docs) - CD          | [Akuity](https://akuity.io/)                    |
 | Vaibhav Page            | [VaibhavPage](https://github.com/VaibhavPage)           | Lead - Events                | [Black Rock](https://www.github.com/blackrock/) |
